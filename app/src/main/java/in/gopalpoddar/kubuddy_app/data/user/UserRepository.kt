@@ -21,6 +21,14 @@ class UserRepository(
         }
     }
 
+    suspend fun changeSemester(semester: String): Result<Unit>{
+        return try {
+            remote.editSemester(semester)
+            Result.success(Unit)
+        }catch (e: Exception){
+            Result.failure(e)
+        }
+    }
     suspend fun deleteUserData(): Result<Unit>{
         val result = remote.deleteUserData()
         return result
@@ -58,8 +66,16 @@ class UserRepository(
     }
 
     suspend fun clearLocalData(){
-        local.clear()
+
         dao.deleteStudyMaterial()
+    }
+
+    suspend fun clearLocalUserData(){
+        local.clear()
+    }
+
+    suspend fun changeSemesterInLocal(semester: String){
+        local.changeSemester(semester)
     }
 
 }

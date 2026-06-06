@@ -20,19 +20,26 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import `in`.gopalpoddar.kubuddy_app.R
 import `in`.gopalpoddar.kubuddy_app.common.HeaderText
+import `in`.gopalpoddar.kubuddy_app.common.ShareApp
 import `in`.gopalpoddar.kubuddy_app.data.model.GridItemModel
 import `in`.gopalpoddar.kubuddy_app.data.model.User
 
@@ -53,10 +60,12 @@ fun HomeScreen(
 
     ) {
 
+        //HEADER SECTION
         item {
             HeaderSection(state,goToSettings = goToSettings)
         }
 
+        //NORMAL TEXT "IMPORTANT SECTION"
         item {
             Spacer(Modifier.height(16.dp))
             Text(
@@ -68,10 +77,12 @@ fun HomeScreen(
             Spacer(Modifier.height(16.dp))
         }
 
+        //GRID SECTION
         item {
             GridSection(state, goToListScreen = goToListScreen)
         }
 
+        //NOTICE CARD
         item {
             NoticeCard(notice.value)
             Spacer(Modifier.height(20.dp))
@@ -81,6 +92,9 @@ fun HomeScreen(
 
 @Composable
 fun HeaderSection(state: User?,goToSettings: () -> Unit) {
+    var showShareDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -107,9 +121,26 @@ fun HeaderSection(state: User?,goToSettings: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
+
+            //Image button for share app
+            Image(
+                imageVector = Icons.Default.Share,
+                contentDescription = "Share Button",
+                modifier = Modifier
+                    .size(27.dp)
+                    .clickable(
+                        onClick = {
+                            showShareDialog = true
+                        }
+                    )
+            )
+            Spacer(Modifier.width(10.dp))
+
+            //Image button for profile/settings screen
             Image(imageVector = Icons.Default.Settings,
                 contentDescription = "Setting Button",
-                modifier = Modifier.size(30.dp)
+                modifier = Modifier
+                    .size(27.dp)
                     .clickable(
                         onClick = {
                             goToSettings()
@@ -119,6 +150,12 @@ fun HeaderSection(state: User?,goToSettings: () -> Unit) {
         }
 
 
+    }
+
+    if (showShareDialog){
+        ShareApp(context) {
+            showShareDialog = false
+        }
     }
 }
 
@@ -156,15 +193,16 @@ fun GridItem(gridItemModel: GridItemModel,state: User?,goToListScreen:(materialT
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
-            .padding(10.dp)
             .clickable {
                 goToListScreen(gridItemModel.key, "${state?.semester}")
-            },
+            }
+            .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
 
     ) {
         Box(
-            modifier = Modifier.size(30.dp)
+            modifier = Modifier
+                .size(30.dp)
                 .padding(start = 7.dp),
             contentAlignment = Alignment.Center
         ) {

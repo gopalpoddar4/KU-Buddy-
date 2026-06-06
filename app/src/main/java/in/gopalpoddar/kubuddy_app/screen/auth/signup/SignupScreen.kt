@@ -62,7 +62,7 @@ fun SignupScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp, 30.dp, 20.dp, 0.dp),
+            .padding(16.dp, 30.dp, 16.dp, 0.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(20.dp))

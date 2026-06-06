@@ -79,9 +79,9 @@ class LocalDataSource (private val dataStore: DataStore<Preferences>){
         }
     }
 
-    suspend fun clearNotice(){
+    suspend fun changeSemester(semester: String){
         dataStore.edit {
-
+            it[SEM] = semester
         }
     }
     suspend fun clear(){

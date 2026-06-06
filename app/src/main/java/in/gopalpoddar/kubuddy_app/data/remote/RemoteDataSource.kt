@@ -30,6 +30,28 @@ class RemoteDataSource(private val auth: FirebaseAuth, private val db: FirebaseD
             .await()
     }
 
+    suspend fun editName(name: String){
+        val uid = auth.currentUser?.uid ?: throw Exception("No user")
+
+        db.reference
+            .child("users")
+            .child(uid)
+            .child("name")
+            .setValue(name)
+            .await()
+    }
+
+    suspend fun editSemester(semester: String){
+        val uid = auth.currentUser?.uid ?: throw Exception("No user")
+
+        db.reference
+            .child("users")
+            .child(uid)
+            .child("semester")
+            .setValue(semester)
+            .await()
+    }
+
     suspend fun deleteUserData(): Result<Unit>{
         val uid = auth.currentUser?.uid ?: throw Exception("No user")
 

@@ -60,12 +60,36 @@ class SettingViewModel (
         }
     }
 
-    fun clearLocalUserData(){
+    fun clearLocalData(){
         viewModelScope.launch {
             userRepository.clearLocalData()
         }
     }
+    fun clearLocalUserData(){
+        viewModelScope.launch {
+            userRepository.clearLocalUserData()
+        }
+    }
 
+    fun changeSemesterInLocal(semester: String){
+        viewModelScope.launch {
+            userRepository.changeSemesterInLocal(semester)
+        }
+    }
+
+    fun changeSemester(semester: String, onError:(String)-> Unit,onSuccess: () -> Unit){
+        viewModelScope.launch {
+            val result = userRepository.changeSemester(semester)
+
+            result.onSuccess {
+                onSuccess()
+                //changeSemesterInLocal(semester)
+                clearLocalUserData()
+            }.onFailure {
+                onError("Something went wrong. Try again!")
+            }
+        }
+    }
     fun deleteUserAccount(password: String, onSuccess:()-> Unit,onError:(String)-> Unit){
         viewModelScope.launch {
 

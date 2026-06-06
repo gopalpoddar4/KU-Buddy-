@@ -11,7 +11,7 @@ fun HeaderText(text: String){
     Text(
         text = text,
         color = MaterialTheme.colorScheme.onPrimary,
-        fontSize = 14.sp,
+        fontSize = 18.sp,
         fontWeight = FontWeight.Bold
 
     )
