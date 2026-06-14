@@ -1,7 +1,10 @@
 package `in`.gopalpoddar.kubuddy_app.navigation
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -54,7 +57,10 @@ fun App(){
         appDB.studyMaterialDao()
     }
 
-    NavHost(navController = navController, startDestination = Routes.SPLASH){
+    NavHost(
+        navController = navController,
+        startDestination = Routes.SPLASH,
+        ){
 
         composable(route = Routes.SPLASH){
             SplashScreen(

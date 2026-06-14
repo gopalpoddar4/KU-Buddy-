@@ -1,13 +1,14 @@
 package `in`.gopalpoddar.kubuddy_app.screen.home
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +22,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -67,12 +74,13 @@ fun HomeScreen(
 
         //NORMAL TEXT "IMPORTANT SECTION"
         item {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(24.dp))
             Text(
                 "Important Section",
                 color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(16.dp,0.dp)
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 20.dp)
             )
             Spacer(Modifier.height(16.dp))
         }
@@ -84,8 +92,9 @@ fun HomeScreen(
 
         //NOTICE CARD
         item {
+            Spacer(Modifier.height(8.dp))
             NoticeCard(notice.value)
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(32.dp))
         }
     }
 }
@@ -99,57 +108,63 @@ fun HeaderSection(state: User?,goToSettings: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.8f))
-            .padding(16.dp, 50.dp, 16.dp, 45.dp)
+            .background(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) // Teal ka hi soft version
+                    )
+                )
+            )
+            .padding(start = 20.dp, end = 12.dp, top = 56.dp, bottom = 40.dp)
     ) {
 
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Welcome",
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
                     style = MaterialTheme.typography.titleMedium
                 )
 
                 HeaderText("${state?.name}")
 
+                Spacer(Modifier.height(4.dp))
+
                 Text(
                     text = "Semester ${state?.semester}",
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
 
-            //Image button for share app
-            Image(
-                imageVector = Icons.Default.Share,
-                contentDescription = "Share Button",
-                modifier = Modifier
-                    .size(27.dp)
-                    .clickable(
-                        onClick = {
-                            showShareDialog = true
-                        }
-                    )
-            )
-            Spacer(Modifier.width(10.dp))
-
-            //Image button for profile/settings screen
-            Image(imageVector = Icons.Default.Settings,
-                contentDescription = "Setting Button",
-                modifier = Modifier
-                    .size(27.dp)
-                    .clickable(
-                        onClick = {
-                            goToSettings()
-                        }
-                    )
+            // Share button
+            IconButton(
+                onClick = { showShareDialog = true }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Share,
+                    contentDescription = "Share App",
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(24.dp)
                 )
+            }
+
+            // Settings button
+            IconButton(
+                onClick = { goToSettings() }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "Settings",
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
-
-
     }
 
     if (showShareDialog){
@@ -173,8 +188,8 @@ fun GridSection(state: User?,goToListScreen:(materialType: String,semester: Stri
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier
-            .height(220.dp)
-            .padding(16.dp, 0.dp),
+            .height(360.dp)
+            .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
 
@@ -188,69 +203,123 @@ fun GridSection(state: User?,goToListScreen:(materialType: String,semester: Stri
 
 @Composable
 fun GridItem(gridItemModel: GridItemModel,state: User?,goToListScreen:(materialType: String,semester: String)->Unit){
-    Row(
+    ElevatedCard(
+        onClick = {
+            goToListScreen(gridItemModel.key, "${state?.semester}")
+        },
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
-            .clickable {
-                goToListScreen(gridItemModel.key, "${state?.semester}")
-            }
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-
+            .height(100.dp),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.elevatedCardElevation(
+            defaultElevation = 2.dp,
+            pressedElevation = 6.dp
+        ),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
-        Box(
+        Column(
             modifier = Modifier
-                .size(30.dp)
-                .padding(start = 7.dp),
-            contentAlignment = Alignment.Center
+                .fillMaxSize()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(painter = painterResource(gridItemModel.imageVector), contentDescription = "")
+            // Icon in a tinted circle
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(12.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(gridItemModel.imageVector),
+                    contentDescription = gridItemModel.title,
+                    modifier = Modifier.size(22.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                text = gridItemModel.title,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center
+            )
         }
-        Spacer(Modifier.width(10.dp))
-        Text(gridItemModel.title,
-            color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.bodyMedium)
     }
 }
 
 @Composable
 fun NoticeCard(notice: String) {
-    Column(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp, 0.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
-            .padding(16.dp, 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(horizontal = 20.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Text(
-            text = "Notice",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .height(IntrinsicSize.Max)
+        ) {
+            // Left accent bar
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(4.dp)
 
-        Spacer(modifier = Modifier.height(8.dp))
+                    .background(MaterialTheme.colorScheme.secondary)
+            )
 
-        Text(
-            text = notice,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp, 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "📢  Notice",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
 
-        Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-        Text(
-            text = "Thank you",
-            fontWeight = FontWeight.Bold
-        )
+                Text(
+                    text = notice,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                )
 
-        Text(
-            text = "KU Buddy",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "Thank you",
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+
+                Text(
+                    text = "KU Buddy",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.6f)
+                )
+            }
+        }
     }
 }

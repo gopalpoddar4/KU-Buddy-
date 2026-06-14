@@ -1,9 +1,7 @@
 package `in`.gopalpoddar.kubuddy_app.screen.settings
 
 import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,19 +16,25 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.ExitToApp
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Divider
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,14 +44,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import `in`.gopalpoddar.kubuddy_app.R
 import `in`.gopalpoddar.kubuddy_app.common.ShareApp
@@ -83,7 +86,6 @@ fun SettingScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(bottom = 40.dp)
             .background(MaterialTheme.colorScheme.background),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -94,44 +96,94 @@ fun SettingScreen(
             showEditSemesterDialog=true
         }) }
 
-        //CLEAR CACHE BUTTON
+        // ── Quick Actions: Neutral Group ──
         item {
-            QuickActionButton("Refresh study material", Icons.Default.Refresh) {
-                viewModel.clearLocalData()
-            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Quick Actions",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp)
+            )
         }
-        //CHANGE VARIABLE TO SHOW SHARE DIALOG
+
         item {
-            QuickActionButton("Share app", Icons.Default.Share) {
-                showShareDialog = true
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                QuickActionRow("Refresh study material", Icons.Default.Refresh) {
+                    viewModel.clearLocalData()
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                QuickActionRow("Share app", Icons.Default.Share) {
+                    showShareDialog = true
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                QuickActionRow("Feedback", Icons.Default.Email) {
+                    viewModel.sendFeedbackMail(context)
+                }
             }
         }
 
-        //FEEDBACK
+        // ── Destructive Actions Group ──
         item {
-            QuickActionButton("Feedback", Icons.Default.Email) {
-                viewModel.sendFeedbackMail(context)
-            }
-        }
-
-        //LOGOUT USER
-        item {
-            QuickActionButton("Logout", Icons.Default.ExitToApp) {
-                viewModel.logout()
-            }
-        }
-
-        //CHANGE VARIABLE TO SHOW DELETE DIALOG
-        item {
-            QuickActionButton("Account delete", Icons.Default.Person) {
-                showDeleteDialog = true
+            Spacer(Modifier.height(16.dp))
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                QuickActionRow(
+                    label = "Logout",
+                    icon = Icons.AutoMirrored.Filled.ExitToApp,
+                    tintColor = MaterialTheme.colorScheme.error
+                ) {
+                    viewModel.logout()
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.2f)
+                )
+                QuickActionRow(
+                    label = "Delete account",
+                    icon = Icons.Default.Delete,
+                    tintColor = MaterialTheme.colorScheme.error
+                ) {
+                    showDeleteDialog = true
+                }
             }
         }
 
         //SHOW APP VERSION TO USERS
         item {
-            Spacer(Modifier.height(20.dp))
-            Text("V 3.0",color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), fontSize = 12.sp)
+            Spacer(Modifier.height(24.dp))
+            Text(
+                "App Version 3.0",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(Modifier.height(40.dp))
         }
     }
 
@@ -163,11 +215,16 @@ fun EditSemesterDialog(viewModel: SettingViewModel,onDismis:()-> Unit){
 
     AlertDialog(
         onDismissRequest = { onDismis() },
-        title = { Text("Change semester") },
+        title = {
+            Text(
+                "Change semester",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+        },
         text = {
             Column {
-
-                TextField(
+                OutlinedTextField(
                     value = semester,
                     onValueChange = {newValue->
                         if (newValue.length<=1){
@@ -175,9 +232,9 @@ fun EditSemesterDialog(viewModel: SettingViewModel,onDismis:()-> Unit){
                         }
                     },
                     placeholder = { Text("Semester") },
-                   singleLine = true,
-
-                    )
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
             }
         },
         confirmButton = {
@@ -189,7 +246,9 @@ fun EditSemesterDialog(viewModel: SettingViewModel,onDismis:()-> Unit){
                     Toast.makeText(context,"Semester changed! Please restart the app.", Toast.LENGTH_SHORT).show()
                     onDismis()
                 })
-            }) {
+            },
+                shape = RoundedCornerShape(12.dp)
+            ) {
                 Text("Change")
             }
         },
@@ -199,9 +258,11 @@ fun EditSemesterDialog(viewModel: SettingViewModel,onDismis:()-> Unit){
             }) {
                 Text("Cancel")
             }
-        }
+        },
+        shape = RoundedCornerShape(24.dp)
     )
 }
+
 @Composable
 //ALERT DIALOG FOR DELETE ACCOUNT
 fun DeleteAccountSection(viewModel: SettingViewModel,onDismis:()-> Unit) {
@@ -210,27 +271,44 @@ fun DeleteAccountSection(viewModel: SettingViewModel,onDismis:()-> Unit) {
 
         AlertDialog(
             onDismissRequest = { onDismis() },
-            title = { Text("Confirm Deletion") },
+            title = {
+                Text(
+                    "Confirm Deletion",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
             text = {
                 Column {
-                    Text("Enter password for confirmation")
-                    Spacer(modifier = Modifier.height(8.dp))
-                    TextField(
+                    Text(
+                        "Enter password for confirmation",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
                         placeholder = { Text("Password") },
-                        visualTransformation = PasswordVisualTransformation()
+                        visualTransformation = PasswordVisualTransformation(),
+                        shape = RoundedCornerShape(12.dp)
                     )
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    viewModel.deleteUserAccount(password,{
-                        Toast.makeText(context,"Account Deleted Successfully", Toast.LENGTH_SHORT).show()
-                    },{
-                        Toast.makeText(context,it, Toast.LENGTH_SHORT).show()
-                    })
-                }) {
+                Button(
+                    onClick = {
+                        viewModel.deleteUserAccount(password,{
+                            Toast.makeText(context,"Account Deleted Successfully", Toast.LENGTH_SHORT).show()
+                        },{
+                            Toast.makeText(context,it, Toast.LENGTH_SHORT).show()
+                        })
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
                     Text("Confirm Delete")
                 }
             },
@@ -245,6 +323,7 @@ fun DeleteAccountSection(viewModel: SettingViewModel,onDismis:()-> Unit) {
                 dismissOnBackPress = false, // Back button se band nahi hoga
                 dismissOnClickOutside = false // Bahar click karne se band nahi hoga
             ),
+            shape = RoundedCornerShape(24.dp)
         )
 
 }
@@ -255,43 +334,52 @@ fun ProfileSummary(state: User?,editSemster:()-> Unit){
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         val context = LocalContext.current
 
-        Spacer(Modifier.height(5.dp))
-        Text("Profile Summary", fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(3.dp))
-        Column(
-            modifier = Modifier
-                .background(
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                    RoundedCornerShape(7.dp)
-                )
-                .padding(12.dp)
+        Text(
+            "Profile Summary",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                ProfileSummaryRow("Name",state?.name?:"Username",{
+                    Toast.makeText(context,"Feature coming soon.", Toast.LENGTH_SHORT).show()
+                })
 
-            ProfileSummaryRow("Name",state?.name?:"Username",{
-                Toast.makeText(context,"Feature coming soon.", Toast.LENGTH_SHORT).show()
-            })
+                ProfileSummaryRowDivider()
 
-            ProfileSummaryRowDivider()
+                ProfileSummaryRow("Email",state?.email?:"username@email.in",{
+                    Toast.makeText(context,"You can't change your email.", Toast.LENGTH_SHORT).show()
+                })
 
-            ProfileSummaryRow("Email",state?.email?:"username@email.in",{
-                Toast.makeText(context,"You can't change your email.", Toast.LENGTH_SHORT).show()
-            })
+                ProfileSummaryRowDivider()
 
-            ProfileSummaryRowDivider()
+                ProfileSummaryRow("Semester",state?.semester?:"1",{
+                    editSemster()
+                })
 
-            ProfileSummaryRow("Semester",state?.semester?:"1",{
-                editSemster()
-            })
+                ProfileSummaryRowDivider()
 
-            ProfileSummaryRowDivider()
-
-            ProfileSummaryRow("University",state?.university?:"User University",{
-                Toast.makeText(context,"You can't change your university for now.", Toast.LENGTH_SHORT).show()
-            })
+                ProfileSummaryRow("University",state?.university?:"User University",{
+                    Toast.makeText(context,"You can't change your university for now.", Toast.LENGTH_SHORT).show()
+                })
+            }
         }
     }
 }
@@ -303,49 +391,64 @@ fun SettingHeader(onBackPress: () -> Unit){
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.8f))
-            .padding(16.dp, 60.dp, 16.dp, 20.dp),
+            .background(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) // Teal ka hi soft version
+                    )
+                )
+            )
+            .padding(start = 8.dp, end = 16.dp, top = 56.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()
         ) {
-            Image(imageVector = Icons.Default.KeyboardArrowLeft,
-                contentDescription = "Back Button",
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimary),
-                modifier = Modifier
-                    .size(35.dp)
-                    .clickable(
-                        onClick = {
-                            onBackPress()
-                        }
-                    )
-            )
+            IconButton(
+                onClick = { onBackPress() }
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(8.dp))
 
+        // Avatar
         Box(
             modifier = Modifier
-                .size(90.dp)
-                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
-                .padding(15.dp),
-
+                .size(88.dp)
+                .background(
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(50)
+                )
+                .padding(2.dp)
+                .background(
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                    shape = RoundedCornerShape(50)
+                )
+                .padding(16.dp),
             contentAlignment = Alignment.Center
         ){
-            Image(
+            Icon(
                 painter = painterResource(R.drawable.person),
-                contentDescription = "",
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimary)
+                contentDescription = "Profile avatar",
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(36.dp)
             )
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
 
         Text(
             text = "You can change your semester by clicking on semester.",
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onPrimary
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
         )
     }
 }
@@ -361,46 +464,82 @@ fun ProfileSummaryRow(label:String,value: String, onClick: () -> Unit){
                     onClick()
                 }
             )
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, color = MaterialTheme.colorScheme.onBackground,fontWeight = FontWeight.SemiBold,modifier = Modifier.weight(1f))
-        Text(value,color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
+        Text(
+            text = label,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = value,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Spacer(Modifier.width(8.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = "Edit $label",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 
 @Composable
 //DIVIDER IN PROFILE SUMMARY ROWS
 fun ProfileSummaryRowDivider(){
-    Spacer(Modifier.height(5.dp))
-    Divider(Modifier.fillMaxWidth(), thickness = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
-    Spacer(Modifier.height(5.dp))
+    Spacer(Modifier.height(4.dp))
+    HorizontalDivider(
+        modifier = Modifier.fillMaxWidth(),
+        thickness = 1.dp,
+        color = MaterialTheme.colorScheme.outlineVariant
+    )
+    Spacer(Modifier.height(4.dp))
 }
 
 @Composable
-//QUICK ACTION FOR SHARE, FEEDBACK, LOGOUT & ACCOUNT DELETE
-fun QuickActionButton(label: String,icon: ImageVector,onClick:()-> Unit){
+//QUICK ACTION ROW — used inside grouped cards
+fun QuickActionRow(
+    label: String,
+    icon: ImageVector,
+    tintColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
+    onClick:()-> Unit
+){
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(
-                onClick = {
-                    onClick()
-                }
+                onClick = { onClick() }
             )
-            .padding(horizontal = 14.dp, vertical = 4.dp)
-            .background(
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                RoundedCornerShape(7.dp)
-            )
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(imageVector = icon,
-            "",
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
-            modifier = Modifier.size(17.dp)
-            )
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = tintColor,
+            modifier = Modifier.size(20.dp)
+        )
 
-        Spacer(Modifier.width(10.dp))
-        Text(label,fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp)
+        Spacer(Modifier.width(16.dp))
+
+        Text(
+            text = label,
+            fontWeight = FontWeight.Medium,
+            color = tintColor,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f)
+        )
+
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = "Navigate",
+            tint = tintColor.copy(alpha = 0.5f),
+            modifier = Modifier.size(20.dp)
+        )
     }
 }

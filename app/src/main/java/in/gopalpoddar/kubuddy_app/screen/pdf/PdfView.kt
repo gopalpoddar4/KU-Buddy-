@@ -16,10 +16,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -34,7 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import java.io.File
@@ -45,14 +53,13 @@ import java.io.FileOutputStream
 fun PdfView(
     file: File
 ){
-    val context = LocalContext.current
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     var renderer by remember { mutableStateOf<PdfRenderer?>(null) }
     var descriptor by remember { mutableStateOf<ParcelFileDescriptor?>(null) }
     var pageCount by remember { mutableStateOf(0) }
 
     LaunchedEffect(Unit) {
-       // val file = copyPdfFromAssets(context,file)
         val (r,d) = openPdfRenderer(file)
         renderer = r
         descriptor = d
@@ -68,15 +75,18 @@ fun PdfView(
 
     if (renderer == null){
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
-            CircularProgressIndicator()
+            CircularProgressIndicator(
+                color = MaterialTheme.colorScheme.primary,
+                strokeWidth = 3.dp
+            )
         }
     }else{
         val pagerState = rememberPagerState(pageCount = {pageCount})
         val scope = rememberCoroutineScope()
         Column(
             Modifier.fillMaxSize()
-                .padding(bottom = 80.dp)
         ) {
+            // PDF page area
             Box(
                 modifier = Modifier.weight(1f)
             ) { HorizontalPager(
@@ -132,39 +142,73 @@ fun PdfView(
                 }
             }}
 
-
-            Spacer(Modifier.height(20.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-
+            // ── Bottom navigation bar ──
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                tonalElevation = 3.dp,
+                shadowElevation = 4.dp,
+                color = MaterialTheme.colorScheme.surface
             ) {
-                Button(
-                    onClick = {
-                        val prev = (pagerState.currentPage - 1)
-                            .coerceAtLeast(0)
-
-                        scope.launch {
-                            pagerState.animateScrollToPage(prev)
-                        }
-                    }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .padding(bottom = 30.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("< Prev")
-                }
-                Text("Page ${pagerState.currentPage + 1} / $pageCount")
-                Button(
-                    onClick = {
-                        val next = (pagerState.currentPage + 1)
-                            .coerceAtMost(pageCount - 1)
+                    FilledTonalButton(
+                        onClick = {
+                            val prev = (pagerState.currentPage - 1)
+                                .coerceAtLeast(0)
 
-                         scope.launch {
-                             pagerState.animateScrollToPage(next)
-                         }
+                            scope.launch {
+                                pagerState.animateScrollToPage(prev)
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = "Previous page",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.padding(start = 4.dp))
+                        Text(
+                            "Prev",
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
-                ) {
-                    Text("Next >")
+
+                    Text(
+                        text = "Page ${pagerState.currentPage + 1} of $pageCount",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    FilledTonalButton(
+                        onClick = {
+                            val next = (pagerState.currentPage + 1)
+                                .coerceAtMost(pageCount - 1)
+
+                             scope.launch {
+                                 pagerState.animateScrollToPage(next)
+                             }
+                        },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            "Next",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Spacer(Modifier.padding(start = 4.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Next page",
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
         }
@@ -206,5 +250,3 @@ fun copyPdfFromAssets(context: Context,fileName: String): File{
 
     return file
 }
-
-
