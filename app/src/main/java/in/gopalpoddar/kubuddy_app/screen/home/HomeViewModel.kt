@@ -1,12 +1,8 @@
 package `in`.gopalpoddar.kubuddy_app.screen.home
 
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import `in`.gopalpoddar.kubuddy_app.data.model.User
 import `in`.gopalpoddar.kubuddy_app.data.user.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,21 +14,26 @@ class HomeViewModel (
 
     private val _notice = MutableStateFlow("")
     val notice = _notice.asStateFlow()
-    var userState by mutableStateOf<User?>(null)
-        private set
+
+    private val _semester = MutableStateFlow("")
+    val semester = _semester.asStateFlow()
+
+
 
     init {
-        loadUser()
+        getSemester()
         getNotice()
     }
-    fun loadUser(){
-        viewModelScope.launch {
-            try {
-                val user = userRepository.getUserData()
-                userState = user
-            }catch (e: Exception){
 
-            }
+    fun getSemester(){
+        viewModelScope.launch {
+            val semester = userRepository.getSemester()
+            _semester.value = semester
+        }
+    }
+    fun changeSemesterInLocal(semester: String){
+        viewModelScope.launch {
+            userRepository.changeSemesterInLocal(semester)
         }
     }
 

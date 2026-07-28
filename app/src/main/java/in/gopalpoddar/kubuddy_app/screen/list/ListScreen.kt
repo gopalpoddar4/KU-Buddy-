@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import `in`.gopalpoddar.kubuddy_app.R
 import `in`.gopalpoddar.kubuddy_app.common.HeaderText
+import `in`.gopalpoddar.kubuddy_app.screen.video.openYoutubeInCustomTab
 import java.net.URLEncoder
 
 @Composable
@@ -76,7 +78,7 @@ fun ListScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         ListHeaderSection(semester, materialType, onBackPress = onBackPress)
-
+        val context = LocalContext.current
         when {
             listUiState.isLoading -> {
                 Box(
@@ -139,7 +141,6 @@ fun ListScreen(
             }
 
             else -> {
-
                 Spacer(Modifier.height(16.dp))
 
                 LazyColumn(
@@ -223,7 +224,12 @@ fun ListScreen(
                                         OutlinedCard(
                                             onClick = {
                                                 val url = URLEncoder.encode(it.pdfKey, "UTF-8")
-                                                goToPdfScreen(url, it.name)
+                                                if (materialType=="videos"){
+                                                    openYoutubeInCustomTab(url,context)
+                                                }else{
+                                                    goToPdfScreen(url, it.name)
+                                                }
+
                                             },
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -268,43 +274,3 @@ fun ListScreen(
     }
 }
 
-@Composable
-fun ListHeaderSection(semester: String?, materialType: String?, onBackPress: () -> Unit){
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primary,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) // Teal ka hi soft version
-                    )
-                )
-            )
-            .padding(start = 8.dp, end = 16.dp, top = 56.dp, bottom = 32.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        IconButton(
-            onClick = { onBackPress() }
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(32.dp)
-            )
-        }
-
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 40.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            HeaderText("Semester $semester $materialType")
-        }
-    }
-}

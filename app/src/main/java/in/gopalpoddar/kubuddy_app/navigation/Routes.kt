@@ -12,5 +12,6 @@ object Routes {
     }
     const val LIST_WITH_ARGS = "list/{materialType}/{semester}"
     const val PDF_WITH_ARGS = "pdf/{pdfkey}/{pdfName}"
+    const val VIDEO_WITH_ARGS = "video/{videourl}/{videoName}"
     const val SETTINGS = "settings"
 }

@@ -1,5 +1,6 @@
 package `in`.gopalpoddar.kubuddy_app.screen.auth.signup
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import `in`.gopalpoddar.kubuddy_app.data.model.UserUiState
@@ -52,18 +54,14 @@ import `in`.gopalpoddar.kubuddy_app.data.model.UserUiState
 @Composable
 fun SignupScreen(
     onSuccess:()->Unit,
-    goToLogin:()-> Unit,
-    goToCompleteProfile:()-> Unit,
     viewModel: SignupViewModel
 ){
     val state = viewModel.uiState
-    val userState = viewModel.userState
+    val context = LocalContext.current
 
-    LaunchedEffect(userState) {
-       when(userState){
-           UserUiState.Success -> onSuccess()
-           UserUiState.Failed -> goToCompleteProfile()
-           else -> Unit
+    LaunchedEffect(state.isSuccess) {
+       if (state.isSuccess){
+           onSuccess()
        }
     }
 
@@ -92,7 +90,7 @@ fun SignupScreen(
         ) {
             Column {
                 Text(
-                    text = "Create Account",
+                    text = "Select Semester",
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold
@@ -113,96 +111,8 @@ fun SignupScreen(
                 .padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // ── Step indicator (purely decorative) ──
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                StepDot(label = "Personal", isActive = true)
-                StepConnector()
-                StepDot(label = "Academic", isActive = true)
-                StepConnector()
-                StepDot(label = "Security", isActive = true)
-            }
-
             Spacer(Modifier.height(8.dp))
 
-            // Name field
-            OutlinedTextField(
-                value = state.name,
-                onValueChange = viewModel::onNameChange,
-                label = { Text("Name") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                isError = state.nameError != null,
-                singleLine = true,
-                supportingText = {
-                    state.nameError?.let {
-                        Text(text = it)
-                    }
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.Person,
-                        contentDescription = "Name icon",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                trailingIcon = {
-                    if (state.name.isNotEmpty()){
-                        IconButton(
-                            onClick = { viewModel.onNameChange("") }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = "Clear name"
-                            )
-                        }
-                    }
-                }
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            // Email field
-            OutlinedTextField(
-                value = state.email,
-                onValueChange = viewModel::onEmailChange,
-                label = { Text("Email") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                isError = state.emailError != null,
-                singleLine = true,
-                supportingText = {
-                    state.emailError?.let {
-                        Text(text = it)
-                    }
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.Email,
-                        contentDescription = "Email icon",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                trailingIcon = {
-                    if (state.email.isNotEmpty()){
-                        IconButton(
-                            onClick = { viewModel.onEmailChange("") }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = "Clear email"
-                            )
-                        }
-                    }
-                }
-            )
-
-            Spacer(Modifier.height(12.dp))
 
             // Semester dropdown
             SemesterDropDown(
@@ -210,60 +120,12 @@ fun SignupScreen(
                 onSemesterSelected = viewModel::onSemesterChange
             )
 
-            Spacer(Modifier.height(12.dp))
-
-            // Password field
-            OutlinedTextField(
-                value = state.password,
-                onValueChange = viewModel::onPasswordChange,
-                label = { Text("Password") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                isError = state.passwordError != null,
-                singleLine = true,
-                supportingText = {
-                    state.passwordError?.let {
-                        Text(text = it)
-                    }
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.Lock,
-                        contentDescription = "Password icon",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            // Confirm password field
-            OutlinedTextField(
-                value = state.confirmPassword,
-                onValueChange = viewModel::onConfirmPasswordChange,
-                label = { Text("Confirm password") },
-                shape = RoundedCornerShape(16.dp),
-                isError = state.confirmPasswordError != null,
-                singleLine = true,
-                supportingText = {
-                    state.confirmPasswordError?.let {
-                        Text(text = it)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.Lock,
-                        contentDescription = "Confirm password icon",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            )
-
             Spacer(Modifier.height(24.dp))
 
             Button(
-                onClick = { viewModel.signUp() },
+                onClick = { viewModel.signUp({
+                    Toast.makeText(context,it, Toast.LENGTH_SHORT).show()
+                }) },
                 enabled = !state.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -281,102 +143,23 @@ fun SignupScreen(
                     CircularProgressIndicator(
                         modifier = Modifier.size(22.dp),
                         strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 }else{
                     Text(
-                        "Create Account",
+                        "Continue",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
             }
+        }
 
-            Spacer(Modifier.height(24.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    "Already have an account? ",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    "Login",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable(
-                        onClick = { goToLogin() }
-                    )
-                )
-            }
-
-            // ── Error message area ──
-            state.errorMessage?.let {
-                Spacer(Modifier.height(16.dp))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Text(
-                        text = it,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
         }
     }
-}
 
-// ── Decorative step indicator composables ──
 
-@Composable
-private fun StepDot(label: String, isActive: Boolean) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .background(
-                    color = if (isActive) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.outlineVariant,
-                    shape = RoundedCornerShape(50)
-                )
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (isActive) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun StepConnector() {
-    Box(
-        modifier = Modifier
-            .padding(horizontal = 8.dp)
-            .size(width = 32.dp, height = 2.dp)
-            .background(
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-                shape = RoundedCornerShape(1.dp)
-            )
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -429,6 +212,7 @@ fun SemesterDropDown(
         )
 
         ExposedDropdownMenu(
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
             expanded = expanded,
             onDismissRequest = {
                 expanded = false

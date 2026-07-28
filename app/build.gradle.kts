@@ -84,6 +84,8 @@ dependencies {
 
     implementation("androidx.datastore:datastore-preferences:1.2.1")
 
+    implementation("androidx.core:core-splashscreen:1.0.1") // Use the latest stable version
+
     val nav_version = "2.9.7"
 
     implementation("androidx.navigation:navigation-compose:$nav_version")
@@ -95,4 +97,8 @@ dependencies {
     implementation ("androidx.room:room-runtime:2.6.1")
     kapt ("androidx.room:room-compiler:2.6.1")
     implementation ("androidx.room:room-ktx:2.6.1")
+
+    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:12.1.0")
+
+    implementation("androidx.browser:browser:1.8.0")
 }

@@ -69,7 +69,7 @@ fun PDFScreen(
     Log.d("URL",cleanKey)
 
 
-    LaunchedEffect(cleanKey) {
+    LaunchedEffect(Unit) {
         try {
             file = downloadPdfIfNeeded(context,cleanKey)
         }catch (e: Exception){
