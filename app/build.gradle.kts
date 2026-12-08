@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -23,23 +25,48 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    signingConfigs {
-        create("release") {
-            // Kotlin DSL mein '=' ka use karna zaroori hai
-            storeFile = file("kubuddy.jks")
-            storePassword = "KUBuddy@Gopal0716"
-            keyAlias = "kubuddy_release"
-            keyPassword = "KUBuddy@Gopal0716"
+    val localProperties = Properties().apply {
+        val localPropertiesFile = rootProject.file("local.properties")
+        if (localPropertiesFile.exists()) {
+            localPropertiesFile.inputStream().use { load(it) }
+        }
+    }
 
-            isV1SigningEnabled = true
-            isV2SigningEnabled = true
+    fun signingProperty(name: String): String? =
+        localProperties.getProperty(name)
+            ?: providers.gradleProperty(name).orNull
+            ?: System.getenv(name)
+
+    val releaseStoreFilePath = signingProperty("KUBUDDY_STORE_FILE") ?: "kubuddy.jks"
+    val releaseStoreFile = file(releaseStoreFilePath)
+    val releaseStorePassword = signingProperty("KUBUDDY_STORE_PASSWORD")
+    val releaseKeyAlias = signingProperty("KUBUDDY_KEY_ALIAS")
+    val releaseKeyPassword = signingProperty("KUBUDDY_KEY_PASSWORD")
+    val hasReleaseSigning =
+        releaseStoreFile.exists() &&
+            !releaseStorePassword.isNullOrBlank() &&
+            !releaseKeyAlias.isNullOrBlank() &&
+            !releaseKeyPassword.isNullOrBlank()
+
+    if (hasReleaseSigning) {
+        signingConfigs {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+
+                isV1SigningEnabled = true
+                isV2SigningEnabled = true
+            }
         }
     }
 
     buildTypes {
         getByName("release") {
-            // Is line ko dhyan se update karein
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
 
             isMinifyEnabled = false
             proguardFiles(
@@ -71,7 +98,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.navigation.runtime.ktx)
-    implementation(libs.firebase.auth)
     implementation(libs.firebase.database)
     implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
@@ -85,10 +111,6 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.2.1")
 
     implementation("androidx.core:core-splashscreen:1.0.1") // Use the latest stable version
-
-    val nav_version = "2.9.7"
-
-    implementation("androidx.navigation:navigation-compose:$nav_version")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 

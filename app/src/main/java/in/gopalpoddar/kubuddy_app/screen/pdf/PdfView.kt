@@ -1,6 +1,5 @@
 package `in`.gopalpoddar.kubuddy_app.screen.pdf
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -46,15 +44,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.FileOutputStream
 
 
 @Composable
 fun PdfView(
     file: File
 ){
-    val context = androidx.compose.ui.platform.LocalContext.current
-
     var renderer by remember { mutableStateOf<PdfRenderer?>(null) }
     var descriptor by remember { mutableStateOf<ParcelFileDescriptor?>(null) }
     var pageCount by remember { mutableStateOf(0) }
@@ -235,18 +230,4 @@ fun renderPage(renderer: PdfRenderer,pageIndex: Int): Bitmap{
     page.close()
 
     return bitmap
-}
-
-fun copyPdfFromAssets(context: Context,fileName: String): File{
-    val file = File(context.cacheDir,fileName)
-
-    if (!file.exists()){
-        context.assets.open(fileName).use { input ->
-            FileOutputStream(file).use { outputStream ->
-                input.copyTo(outputStream)
-            }
-        }
-    }
-
-    return file
 }

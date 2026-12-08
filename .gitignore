@@ -1,20 +1,41 @@
+# Build outputs & generated files
+*.apk
+*.ap_
+*.aab
+/build
+**/build/
+app/release/
+/captures
+.externalNativeBuild
+.cxx
+
+# Gradle & Kotlin
+.gradle/
+.kotlin/
+local.properties
+
+# Android Studio / IntelliJ IDEA
 *.iml
-.gradle
-/local.properties
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+/.idea/shelf/
+
+# OS files
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-#Signing files
+Thumbs.db
+
+# Signing files & secrets
 *.jks
-*.keystoe
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties
+
+# Firebase local config
 google-services.json
 

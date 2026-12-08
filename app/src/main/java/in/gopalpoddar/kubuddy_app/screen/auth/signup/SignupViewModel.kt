@@ -5,13 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import `in`.gopalpoddar.kubuddy_app.data.auth.SignUpUiState
-import `in`.gopalpoddar.kubuddy_app.data.user.UserRepository
+import `in`.gopalpoddar.kubuddy_app.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class SignupViewModel (
-    private val userRepository: UserRepository
+    private val userPreferencesRepository: UserPreferencesRepository
 ): ViewModel(){
 
     var uiState by mutableStateOf(SignUpUiState())
@@ -32,10 +31,10 @@ class SignupViewModel (
                 return@launch
             }
 
-            userRepository.changeSemesterInLocal(uiState.semester)
+            userPreferencesRepository.changeSemesterInLocal(uiState.semester)
             delay(500)
 
-            val semester = userRepository.getSemester()
+            val semester = userPreferencesRepository.getSemester()
 
             if (!semester.equals("0") ){
                 uiState = uiState.copy(isSuccess = true, isLoading = false)

@@ -1,19 +1,19 @@
 package `in`.gopalpoddar.kubuddy_app.data.remote
 
 import com.google.firebase.database.FirebaseDatabase
-import `in`.gopalpoddar.kubuddy_app.data.model.ChildModel
-import `in`.gopalpoddar.kubuddy_app.data.model.ParentModel
+import `in`.gopalpoddar.kubuddy_app.domain.model.ChildModel
+import `in`.gopalpoddar.kubuddy_app.domain.model.ParentModel
 import kotlinx.coroutines.tasks.await
 
 class RemoteDataSource(  private val db: FirebaseDatabase) {
 
-    suspend fun getNotice(): String{
+    suspend fun getNotice(): String?{
         val snapshot = db.reference
             .child("notice")
             .get()
             .await()
 
-        return snapshot.getValue(String::class.java)?:"No notice"
+        return snapshot.getValue(String::class.java)
     }
 
     suspend fun getStudyMaterial(materialType: String,semester: String): List<ParentModel>{

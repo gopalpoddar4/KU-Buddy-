@@ -6,22 +6,24 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import `in`.gopalpoddar.kubuddy_app.data.user.UserRepository
+import `in`.gopalpoddar.kubuddy_app.domain.repository.StudyMaterialRepository
+import `in`.gopalpoddar.kubuddy_app.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.launch
 
 class SettingViewModel (
-    private val userRepository: UserRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val studyMaterialRepository: StudyMaterialRepository
 ): ViewModel(){
 
     fun clearLocalData(){
         viewModelScope.launch {
-            userRepository.clearLocalData()
+            studyMaterialRepository.clearLocalData()
         }
     }
 
     fun changeSemesterInLocal(semester: String){
         viewModelScope.launch {
-            userRepository.changeSemesterInLocal(semester)
+            userPreferencesRepository.changeSemesterInLocal(semester)
         }
     }
 

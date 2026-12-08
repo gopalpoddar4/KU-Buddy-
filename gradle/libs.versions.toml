@@ -11,7 +11,6 @@ composeBom = "2024.09.00"
 navigationCompose = "2.9.7"
 navigationRuntimeKtx = "2.9.7"
 googleGmsGoogleServices = "4.4.4"
-firebaseAuth = "24.0.1"
 firebaseDatabase = "22.0.1"
 firebaseMessaging = "25.0.1"
 
@@ -32,7 +31,6 @@ androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-navigation-runtime-ktx = { group = "androidx.navigation", name = "navigation-runtime-ktx", version.ref = "navigationRuntimeKtx" }
-firebase-auth = { group = "com.google.firebase", name = "firebase-auth", version.ref = "firebaseAuth" }
 firebase-database = { group = "com.google.firebase", name = "firebase-database", version.ref = "firebaseDatabase" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging", version.ref = "firebaseMessaging" }
 
