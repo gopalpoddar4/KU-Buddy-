@@ -15,6 +15,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
@@ -114,12 +121,12 @@ fun HomeScreen(
 @Composable
 fun GridSection(semester: String,goToListScreen:(materialType: String,semester: String)->Unit){
     val items = listOf(
-        GridItemModel("Notes", R.drawable.notes,"notes"),
-        GridItemModel("Syllabus", R.drawable.syllabus,"syllabus"),
-        GridItemModel("Set Paper", R.drawable.setpaper,"set_paper"),
-        GridItemModel("Video", R.drawable.setpaper,"videos"),
-        GridItemModel("Exam News", R.drawable.examnews,"exam_news"),
-        GridItemModel("PYQ", R.drawable.pyq,"pyq"),
+        GridItemModel("Notes", Icons.Default.LibraryBooks,"notes"),
+        GridItemModel("Syllabus", Icons.Default.MenuBook,"syllabus"),
+        GridItemModel("Set Paper", Icons.Default.Book,"set_paper"),
+        GridItemModel("Video", Icons.Default.PlayArrow,"videos"),
+        GridItemModel("Exam News", Icons.Default.Notifications,"exam_news"),
+        GridItemModel("PYQ", Icons.Default.MenuBook,"pyq"),
     )
 
     LazyVerticalGrid(
@@ -174,7 +181,7 @@ fun GridItem(gridItemModel: GridItemModel,goToListScreen:(materialType: String,s
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(gridItemModel.imageVector),
+                    imageVector = gridItemModel.imageVector,
                     contentDescription = gridItemModel.title,
                     modifier = Modifier.size(22.dp),
                     tint = MaterialTheme.colorScheme.primary

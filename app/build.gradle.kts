@@ -17,8 +17,8 @@ android {
         applicationId = "in.gopalpoddar.kubuddy_app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 4
-        versionName = "4.0"
+        versionCode = 7
+        versionName = "7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -98,7 +98,6 @@ dependencies {
     kapt ("androidx.room:room-compiler:2.6.1")
     implementation ("androidx.room:room-ktx:2.6.1")
 
-    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:12.1.0")
+    implementation("androidx.compose.material:material-icons-extended:1.7.8")
 
-    implementation("androidx.browser:browser:1.8.0")
 }

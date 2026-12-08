@@ -22,12 +22,10 @@ class ListRepository (
         val currentTime = System.currentTimeMillis()
         val diffTime = currentTime-saveTime
 
-        if (localData.isEmpty() || diffTime>=48*60*60*1000){
+        if (localData.isEmpty() || diffTime>=2*60*60*1000){
             val remoteData = remoteDataSource.getStudyMaterial(materialType,semester)
-
             val entityList = mapToEntity(remoteData,materialType,semester)
-
-            dao.insertStudyMaterial(entityList)
+            dao.refreshStudyMaterial(entityList)
             localDataSource.addStudyMaterialTime()
             Log.d("STUDYMATERIAL","FROM REMOTE")
             return remoteData

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import `in`.gopalpoddar.kubuddy_app.db.entity.StudyMaterialEntity
 
 @Dao
@@ -17,4 +18,10 @@ interface StudyMaterialDao {
 
     @Query("DELETE FROM study_material")
     suspend fun deleteStudyMaterial()
+
+    @Transaction
+    suspend fun refreshStudyMaterial(data: List<StudyMaterialEntity>){
+        deleteStudyMaterial()
+        insertStudyMaterial(data)
+    }
 }

@@ -102,7 +102,7 @@ fun SettingScreen(
         item {
             Spacer(Modifier.height(24.dp))
             Text(
-                "App Version 4.0",
+                "App Version 7.0",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
