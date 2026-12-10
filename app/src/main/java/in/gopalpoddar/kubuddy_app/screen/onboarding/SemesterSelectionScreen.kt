@@ -1,4 +1,4 @@
-package `in`.gopalpoddar.kubuddy_app.screen.auth.signup
+package `in`.gopalpoddar.kubuddy_app.screen.onboarding
 
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -39,21 +39,28 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun SignupScreen(
-    onSuccess:()->Unit,
-    viewModel: SignupViewModel
-){
-    val state = viewModel.uiState
+fun SemesterSelectionScreen(
+    onSuccess: () -> Unit,
+    viewModel: SemesterSelectionViewModel
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(state.isSuccess) {
-       if (state.isSuccess){
-           onSuccess()
-       }
+        if (state.isSuccess) {
+            onSuccess()
+        }
     }
 
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            viewModel.clearError()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -102,7 +109,6 @@ fun SignupScreen(
         ) {
             Spacer(Modifier.height(8.dp))
 
-
             // Semester dropdown
             SemesterDropDown(
                 selectedSemester = state.semester,
@@ -112,9 +118,7 @@ fun SignupScreen(
             Spacer(Modifier.height(24.dp))
 
             Button(
-                onClick = { viewModel.signUp({
-                    Toast.makeText(context,it, Toast.LENGTH_SHORT).show()
-                }) },
+                onClick = { viewModel.saveSemester() },
                 enabled = !state.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,13 +132,13 @@ fun SignupScreen(
                     pressedElevation = 8.dp
                 )
             ) {
-                if (state.isLoading){
+                if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(22.dp),
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                }else{
+                } else {
                     Text(
                         "Continue",
                         style = MaterialTheme.typography.labelLarge,
@@ -143,12 +147,8 @@ fun SignupScreen(
                 }
             }
         }
-
-
-        }
     }
-
-
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,6 +1,6 @@
-package `in`.gopalpoddar.kubuddy_app.screen.auth.signup
+package `in`.gopalpoddar.kubuddy_app.screen.onboarding
 
-data class SignUpUiState(
+data class SemesterSelectionUiState(
     val semester: String = "",
     val semesterError: String? = null,
     val isLoading: Boolean = false,

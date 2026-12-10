@@ -1,37 +1,25 @@
 package `in`.gopalpoddar.kubuddy_app.common
 
-import android.content.Context
-import android.content.Intent
-import android.widget.Toast
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import `in`.gopalpoddar.kubuddy_app.core.util.AppIntentUtils
 
 @Composable
-fun ShareApp(context: Context, onDismiss:()-> Unit){
+fun ShareApp(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+
     AlertDialog(
-        onDismissRequest = {onDismiss()},
+        onDismissRequest = { onDismiss() },
         title = { Text("Share App") },
-        text = { Text("Share KU Buddy with your friends.")},
+        text = { Text("Share KU Buddy with your friends.") },
         confirmButton = {
             Button(
                 onClick = {
-                    //Share function logic
-                    val shareIntent = Intent(Intent.ACTION_SEND)
-                    shareIntent.type = "text/plain"
-                    shareIntent.setPackage("com.whatsapp")
-                    val message = "KU Buddy is now available in Play Store. Download Now https://play.google.com/store/apps/details?id=in.gopalpoddar.kubuddy_app"
-
-                    shareIntent.putExtra(Intent.EXTRA_TEXT,message)
-
-                    try {
-                        context.startActivity(shareIntent)
-                    }catch (e: Exception){
-                        Toast.makeText(context,e.message, Toast.LENGTH_SHORT).show()
-                        onDismiss()
-                    }
+                    AppIntentUtils.shareApp(context, onError = onDismiss)
                 }
             ) {
                 Text("Share")
@@ -45,8 +33,7 @@ fun ShareApp(context: Context, onDismiss:()-> Unit){
             ) {
                 Text("Cancel")
             }
-        },
-
+        }
     )
 }
 

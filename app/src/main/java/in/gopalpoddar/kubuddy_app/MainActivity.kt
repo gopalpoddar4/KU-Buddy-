@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
                         val startDestination = if (currentState is SplashUiState.LoggedIn){
                             Routes.HOME
                         }else{
-                            Routes.SIGNUP
+                            Routes.SEMESTER_SELECTION
                         }
                         App(
                             appContainer = appContainer,

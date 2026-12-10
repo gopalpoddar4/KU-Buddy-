@@ -10,16 +10,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import `in`.gopalpoddar.kubuddy_app.di.AppContainer
-import `in`.gopalpoddar.kubuddy_app.screen.auth.signup.SignupScreen
-import `in`.gopalpoddar.kubuddy_app.screen.auth.signup.SignupViewModel
 import `in`.gopalpoddar.kubuddy_app.screen.home.HomeScreen
 import `in`.gopalpoddar.kubuddy_app.screen.home.HomeViewModel
 import `in`.gopalpoddar.kubuddy_app.screen.list.ListScreen
 import `in`.gopalpoddar.kubuddy_app.screen.list.ListViewModel
+import `in`.gopalpoddar.kubuddy_app.screen.onboarding.SemesterSelectionScreen
+import `in`.gopalpoddar.kubuddy_app.screen.onboarding.SemesterSelectionViewModel
 import `in`.gopalpoddar.kubuddy_app.screen.pdf.PDFScreen
 import `in`.gopalpoddar.kubuddy_app.screen.settings.SettingScreen
 import `in`.gopalpoddar.kubuddy_app.screen.settings.SettingViewModel
-import java.net.URLDecoder
 
 @Composable
 fun App(
@@ -35,19 +34,20 @@ fun App(
         startDestination = startDestination,
         ){
 
-        composable(route= Routes.SIGNUP) {
+        composable(route = Routes.SEMESTER_SELECTION) {
 
-            val viewModel: SignupViewModel = viewModel(
+            val viewModel: SemesterSelectionViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer { SignupViewModel(appContainer.userPreferencesRepository) }
+                    initializer { SemesterSelectionViewModel(appContainer.userPreferencesRepository) }
                 }
             )
-            SignupScreen({
-                navController.navigate(Routes.HOME){
-                    popUpTo(Routes.SIGNUP){inclusive = true}
-                }
-            },
-                viewModel
+            SemesterSelectionScreen(
+                onSuccess = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.SEMESTER_SELECTION) { inclusive = true }
+                    }
+                },
+                viewModel = viewModel
             )
         }
         composable(route = Routes.HOME) {
@@ -63,11 +63,11 @@ fun App(
                 }
             )
             HomeScreen(
-                 {
-                    materialType, semester ->
-                    navController.navigate("list/$materialType/$semester")
+                goToListScreen = { materialType, semester ->
+                    navController.navigate(Routes.listRoute(materialType, semester))
                 },
-                viewModel,{
+                viewModel = viewModel,
+                goToSettings = {
                     navController.navigate(Routes.SETTINGS)
                 }
             )
@@ -92,29 +92,26 @@ fun App(
                 }
             )
             ListScreen(
-                materialType,
-                semester,
-                viewModel,{pdfkey, pdfName->
-                    navController.navigate("pdf/{$pdfkey}/{$pdfName}")
-                },{
-                    navController.navigate(Routes.HOME){
-                        popUpTo(Routes.HOME){inclusive = true}
-                    }
+                materialType = materialType,
+                semester = semester,
+                viewModel = viewModel,
+                goToPdfScreen = { pdfKey, pdfName ->
+                    navController.navigate(Routes.pdfRoute(pdfKey, pdfName))
+                },
+                onBackPress = {
+                    navController.popBackStack()
                 }
             )
         }
 
         composable(route = Routes.PDF_WITH_ARGS, arguments = listOf(
-            navArgument("pdfkey"){type = NavType.StringType},
+            navArgument("pdfKey"){type = NavType.StringType},
             navArgument("pdfName"){type = NavType.StringType}
         )){
-            val pdfkey = it.arguments?.getString("pdfkey")
-            val pdfName = it.arguments?.getString("pdfName")
+            val pdfKey = it.arguments?.getString("pdfKey").orEmpty()
+            val pdfName = it.arguments?.getString("pdfName").orEmpty()
 
-            val url = URLDecoder.decode(
-                it.arguments?.getString("pdfkey")?:"","UTF-8"
-            )
-            PDFScreen(url,pdfName?:"")
+            PDFScreen(pdfKey, pdfName)
         }
 
 
@@ -132,10 +129,9 @@ fun App(
                 }
             )
             SettingScreen(
-                viewModel,{
-                    navController.navigate(Routes.HOME){
-                        popUpTo(Routes.HOME){inclusive = true}
-                    }
+                viewModel = viewModel,
+                onBackPress = {
+                    navController.popBackStack()
                 }
             )
         }

@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import `in`.gopalpoddar.kubuddy_app.common.ChangeSemester
 import `in`.gopalpoddar.kubuddy_app.common.ShareApp
+import `in`.gopalpoddar.kubuddy_app.core.util.AppIntentUtils
 
 @Composable
 fun SettingScreen(
@@ -93,7 +94,7 @@ fun SettingScreen(
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
                 QuickActionRow("Feedback", Icons.Default.Email) {
-                    viewModel.sendFeedbackMail(context)
+                    AppIntentUtils.sendFeedbackEmail(context)
                 }
             }
         }
@@ -115,13 +116,13 @@ fun SettingScreen(
             showEditSemesterDialog=false}
             ,{
                 viewModel.changeSemesterInLocal(it)
-                Toast.makeText(context,"Semester changed! Please restart the app.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context,"Semester changed!", Toast.LENGTH_SHORT).show()
             })
     }
 
     //TRIGGER SHARE DIALOG
     if (showShareDialog){
-        ShareApp(context) {
+        ShareApp {
             showShareDialog = false
         }
     }

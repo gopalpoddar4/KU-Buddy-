@@ -51,10 +51,15 @@ fun ChangeSemester(onDismiss:()-> Unit, confirmClick:(String)->Unit){
             }
         },
         confirmButton = {
-            Button(onClick = {
-                 confirmClick(semester)
-                    onDismiss()
-            },
+            val isValidSemester = semester in listOf("1", "2", "3", "4", "5", "6")
+            Button(
+                onClick = {
+                    if (isValidSemester) {
+                        confirmClick(semester)
+                        onDismiss()
+                    }
+                },
+                enabled = isValidSemester,
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text("Change")

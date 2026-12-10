@@ -32,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,9 +45,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.gopalpoddar.kubuddy_app.R
-import `in`.gopalpoddar.kubuddy_app.screen.video.openYoutubeInCustomTab
-import java.net.URLEncoder
+import `in`.gopalpoddar.kubuddy_app.core.util.AppIntentUtils
 
 @Composable
 fun ListScreen(
@@ -61,7 +60,7 @@ fun ListScreen(
     var expendedIndex by remember { mutableStateOf(-1) }
     Log.d("KUBUDDY","Material Type: $materialType, Semester: $semester")
 
-    val listUiState by viewModel.listUiState.collectAsState()
+    val listUiState by viewModel.listUiState.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -214,13 +213,11 @@ fun ListScreen(
 
                                         OutlinedCard(
                                             onClick = {
-                                                val url = URLEncoder.encode(it.pdfKey, "UTF-8")
-                                                if (materialType=="videos"){
-                                                    openYoutubeInCustomTab(url,context)
-                                                }else{
-                                                    goToPdfScreen(url, it.name)
+                                                if (materialType == "videos") {
+                                                    AppIntentUtils.openYouTubeVideo(it.pdfKey, context)
+                                                } else {
+                                                    goToPdfScreen(it.pdfKey, it.name)
                                                 }
-
                                             },
                                             modifier = Modifier
                                                 .fillMaxWidth()

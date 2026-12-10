@@ -7,7 +7,9 @@ import `in`.gopalpoddar.kubuddy_app.data.local.datastore.PreferencesKeys.NOTICE
 import `in`.gopalpoddar.kubuddy_app.data.local.datastore.PreferencesKeys.NOTICE_TIME
 import `in`.gopalpoddar.kubuddy_app.data.local.datastore.PreferencesKeys.SEM
 import `in`.gopalpoddar.kubuddy_app.data.local.datastore.PreferencesKeys.STUDY_MATERIAL_TIME
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 class LocalDataSource(private val dataStore: DataStore<Preferences>) {
     suspend fun saveNoticeInLocal(notice: String) {
@@ -49,6 +51,10 @@ class LocalDataSource(private val dataStore: DataStore<Preferences>) {
         dataStore.edit {
             it[SEM] = semester
         }
+    }
+
+    val semesterFlow: Flow<String> = dataStore.data.map { pref ->
+        pref[SEM] ?: "0"
     }
 
     suspend fun getSemester(): String {

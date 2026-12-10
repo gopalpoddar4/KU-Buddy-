@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
-fun HeaderText(text: String){
+fun HeaderText(text: String) {
     Text(
         text = text,
         color = MaterialTheme.colorScheme.onPrimary,

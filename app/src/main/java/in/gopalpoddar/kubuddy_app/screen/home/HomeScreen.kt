@@ -27,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.gopalpoddar.kubuddy_app.common.ChangeSemester
 import `in`.gopalpoddar.kubuddy_app.common.ShareApp
 import `in`.gopalpoddar.kubuddy_app.notification.NotificationPermissionScreen
@@ -50,14 +50,13 @@ fun HomeScreen(
 ) {
 
     val context = LocalContext.current
-    val notice = viewModel.notice.collectAsState()
-    val semester = viewModel.semester.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showShareDialog by remember { mutableStateOf(false) }
     var showChangeSemDialog by remember { mutableStateOf(false) }
 
     NotificationPermissionScreen()
     if (showShareDialog){
-        ShareApp(context) {
+        ShareApp {
             showShareDialog = false
         }
     }
@@ -65,7 +64,7 @@ fun HomeScreen(
     if (showChangeSemDialog){
         ChangeSemester({showChangeSemDialog=false},{
             viewModel.changeSemesterInLocal(it)
-            Toast.makeText(context,"Semester changed! Please restart the app.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context,"Semester changed!", Toast.LENGTH_SHORT).show()
         })
     }
 
@@ -90,7 +89,7 @@ fun HomeScreen(
         //NOTICE CARD
         item {
 
-            NoticeHomeScreen(notice.value)
+            NoticeHomeScreen(uiState.notice)
             Spacer(Modifier.height(25.dp))
         }
 
@@ -109,7 +108,7 @@ fun HomeScreen(
 
         //GRID SECTION
         item {
-            GridSection(semester.value, goToListScreen = goToListScreen)
+            GridSection(uiState.semester, goToListScreen = goToListScreen)
         }
 
     }

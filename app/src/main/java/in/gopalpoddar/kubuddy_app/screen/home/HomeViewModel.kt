@@ -6,54 +6,61 @@ import androidx.lifecycle.viewModelScope
 import `in`.gopalpoddar.kubuddy_app.domain.repository.NoticeRepository
 import `in`.gopalpoddar.kubuddy_app.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class HomeViewModel (
+class HomeViewModel(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val noticeRepository: NoticeRepository
-): ViewModel(){
+) : ViewModel() {
 
-    private val _notice = MutableStateFlow("")
-    val notice = _notice.asStateFlow()
-
-    private val _semester = MutableStateFlow("")
-    val semester = _semester.asStateFlow()
-
-
+    private val _uiState = MutableStateFlow(HomeUiState())
+    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
-        getSemester()
+        observeSemester()
         getNotice()
     }
 
-    fun getSemester(){
+    private fun observeSemester() {
         viewModelScope.launch {
-            val semester = userPreferencesRepository.getSemester()
-            _semester.value = semester
+            userPreferencesRepository.observeSemester().collect { semester ->
+                _uiState.update { it.copy(semester = semester) }
+            }
         }
     }
-    fun changeSemesterInLocal(semester: String){
+
+    fun changeSemesterInLocal(semester: String) {
         viewModelScope.launch {
             userPreferencesRepository.changeSemesterInLocal(semester)
         }
     }
 
-    fun getNotice(){
+    fun getNotice() {
         viewModelScope.launch {
+            _uiState.update { it.copy(isNoticeLoading = true, noticeError = null) }
             try {
                 val notice = noticeRepository.getNotice()
                 if (notice != null) {
                     Log.d("NOTICE", notice)
-                    _notice.value = notice
                 }
-            }catch (e: Exception){
-
+                _uiState.update {
+                    it.copy(
+                        notice = notice ?: it.notice,
+                        isNoticeLoading = false,
+                        noticeError = null
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isNoticeLoading = false,
+                        noticeError = e.message
+                    )
+                }
             }
         }
     }
-
-
-
-
 }

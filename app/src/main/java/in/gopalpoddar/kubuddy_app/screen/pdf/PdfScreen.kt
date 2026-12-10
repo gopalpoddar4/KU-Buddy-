@@ -60,17 +60,14 @@ fun PDFScreen(
     var file by remember { mutableStateOf<File?>(null) }
     var isLoading by remember { mutableStateOf(true) }
 
-    val cleanKey = pdfKey.removeSurrounding("{","}")
-    val cleanName = pdfName.removeSurrounding("{","}")
+    Log.d("URL", pdfName)
 
-    Log.d("URL",cleanName)
-
-    Log.d("URL",cleanKey)
+    Log.d("URL", pdfKey)
 
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(pdfKey) {
         try {
-            file = downloadPdfIfNeeded(context,cleanKey)
+            file = downloadPdfIfNeeded(context, pdfKey)
         }catch (e: Exception){
             e.printStackTrace()
             Log.d("PDF_DEBUG","Catch Block")
@@ -107,7 +104,7 @@ fun PDFScreen(
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
             ){
-                PDFHeaderSection(cleanName)
+                PDFHeaderSection(pdfName)
                 PdfView(it)
             }
 
