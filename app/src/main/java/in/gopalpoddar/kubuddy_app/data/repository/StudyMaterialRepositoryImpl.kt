@@ -23,7 +23,7 @@ class StudyMaterialRepositoryImpl(
         val currentTime = System.currentTimeMillis()
         val diffTime = currentTime - saveTime
 
-        if (diffTime >= 2 * 60 * 60 * 1000) {
+        if (diffTime >= 6 * 60 * 60 * 1000) {
             dao.deleteStudyMaterial()
         }
 

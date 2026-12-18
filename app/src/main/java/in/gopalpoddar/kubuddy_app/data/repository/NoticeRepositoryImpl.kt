@@ -16,7 +16,7 @@ class NoticeRepositoryImpl(
         val currentTime = System.currentTimeMillis()
         val diffTime = currentTime - noticeTime
 
-        if (localNotice != null && diffTime <= 2 * 60 * 60 * 1000) {
+        if (localNotice != null && diffTime <= 6 * 60 * 60 * 1000) {
             return localNotice
         }
 

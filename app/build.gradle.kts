@@ -19,8 +19,8 @@ android {
         applicationId = "in.gopalpoddar.kubuddy_app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 7
-        versionName = "7.0"
+        versionCode = 8
+        versionName = "8.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
