@@ -163,12 +163,10 @@ suspend fun downloadPdfIfNeeded(
         throw Exception("Download file is too small (likely not PDF)")
     }
 
-    // 🔥 DEBUG (बहुत जरूरी)
     val firstLine = file.inputStream().bufferedReader().use { it.readLine() }
     android.util.Log.d("PDF_DEBUG", "First line: $firstLine")
     android.util.Log.d("PDF_DEBUG", "File size: ${file.length()}")
 
-    // ❗ validate PDF
     if (!firstLine.startsWith("%PDF")) {
         throw Exception("Downloaded file is not a valid PDF")
     }
