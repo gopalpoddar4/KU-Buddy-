@@ -19,8 +19,8 @@ android {
         applicationId = "in.gopalpoddar.kubuddy_app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 9
-        versionName = "9.0"
+        versionCode = 10
+        versionName = "10.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -124,4 +124,6 @@ dependencies {
 
     implementation("io.github.afreakyelf:Pdf-Viewer:2.2.0")
 
+    implementation("com.google.android.play:app-update:2.1.0")
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
 }

@@ -1,4 +1,4 @@
-package `in`.gopalpoddar.kubuddy_app.screen.home
+package `in`.gopalpoddar.kubuddy_app.screen.home.sections
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -48,18 +48,6 @@ fun HeaderHomeScreen(onShareClick:()-> Unit, onSettingsClick:()->Unit, onSemeste
             }, onSettingsClick = {
                 onSettingsClick()
             })
-           /* Icon(
-                painter = painterResource(R.drawable.menu),
-                contentDescription = "Right Menu",
-                modifier = Modifier
-                    .size(30.dp)
-                    .clickable(
-                        onClick = {
-                            onMenuClick()
-                        }
-                    )
-
-            )*/
         }
 
     }

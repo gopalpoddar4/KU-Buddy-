@@ -3,17 +3,22 @@ package `in`.gopalpoddar.kubuddy_app.screen.home
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import `in`.gopalpoddar.kubuddy_app.domain.model.PDFModel
 import `in`.gopalpoddar.kubuddy_app.domain.repository.NoticeRepository
+import `in`.gopalpoddar.kubuddy_app.domain.repository.RecentPdfRepository
 import `in`.gopalpoddar.kubuddy_app.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
     private val userPreferencesRepository: UserPreferencesRepository,
-    private val noticeRepository: NoticeRepository
+    private val noticeRepository: NoticeRepository,
+    private val recentPdfRepository: RecentPdfRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -63,4 +68,11 @@ class HomeViewModel(
             }
         }
     }
+
+    val recentPdf: StateFlow<List<PDFModel>> = recentPdfRepository.getRecentPdf()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 }

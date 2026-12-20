@@ -1,4 +1,4 @@
-package `in`.gopalpoddar.kubuddy_app.screen.home
+package `in`.gopalpoddar.kubuddy_app.screen.home.sections
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

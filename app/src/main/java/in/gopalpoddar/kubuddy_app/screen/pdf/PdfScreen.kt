@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import `in`.gopalpoddar.kubuddy_app.domain.model.PDFModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -41,172 +43,36 @@ import java.net.URL
 @Composable
 fun PDFScreen(
     pdfKey: String,
-    pdfName: String
+    pdfName: String,
+    viewModel: PdfViewModel
 ){
     val context = LocalContext.current
 
-    val activity = LocalContext.current as Activity
-
-    DisposableEffect(Unit) {
-        activity.window.setFlags(
-            WindowManager.LayoutParams.FLAG_SECURE,
-            WindowManager.LayoutParams.FLAG_SECURE
+    viewModel.downloadPdfIfNeeded(context.applicationContext, pdfKey)
+    val pdfState by viewModel.uiState.collectAsStateWithLifecycle()
+    viewModel.insertRecentPdf(
+        PDFModel(
+            id = pdfKey,
+            name = pdfName,
+            url = pdfKey
         )
-        onDispose {
-            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        }
-    }
-
-    var file by remember { mutableStateOf<File?>(null) }
-    var isLoading by remember { mutableStateOf(true) }
-
-    Log.d("URL", pdfName)
-
-    Log.d("URL", pdfKey)
+    )
 
 
-    LaunchedEffect(pdfKey) {
-        try {
-            file = downloadPdfIfNeeded(context, pdfKey)
-        }catch (e: Exception){
-            e.printStackTrace()
-            Log.d("PDF_DEBUG","Catch Block")
-        }
-        isLoading=false
-    }
-
-    if (isLoading){
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.primary,
-                    strokeWidth = 3.dp
-                )
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = "Loading PDF…",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    } else{
-        file?.let {
+    when(val state = pdfState){
+        is PdfUiState.Loading ->{PdfLoadingAndError("PDF Loading...",error = false)}
+        is PdfUiState.Success ->{
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
             ){
                 PDFHeaderSection(pdfName)
-                PdfView(it)
+                PdfView(state.file)
             }
-
         }
-    }
-}
-
-suspend fun downloadPdfIfNeeded(
-    context: Context,
-    url: String
-): File= withContext(Dispatchers.IO){
-
-    val folder = File(context.filesDir,"pdfs")
-    if (!folder.exists()) folder.mkdir()
-
-    val fileName = url.hashCode().toString()
-    val file = File(folder, "$fileName.pdf")
-
-    if (file.exists() && file.length() > 50*1024) {
-        Log.d("FILE","File exist and return")
-        return@withContext file
-    }
-    else{
-        Log.d("FILE","File didn't exist")
-        file.delete()
+        is PdfUiState.Error ->{PdfLoadingAndError(state.error,true)}
     }
 
 
-    val connection = URL(url).openConnection()
-    connection.connectTimeout = 15000
-    connection.readTimeout = 15000
-
-    connection.setRequestProperty("Accept", "application/pdf")
-
-    val input = connection.getInputStream()
-
-    val tempFile = File(folder, "$fileName.temp")
-    val output = FileOutputStream(tempFile)
-
-    input.copyTo(output)
-
-    output.flush()
-    output.close()
-    input.close()
-
-    if (file.exists()) file.delete()
-
-
-    val success = tempFile.renameTo(file)
-
-    if (!success){
-        throw Exception("File rename failed")
-    }
-
-    if (file.length() < 50*1024){
-        throw Exception("Download file is too small (likely not PDF)")
-    }
-
-    val firstLine = file.inputStream().bufferedReader().use { it.readLine() }
-    android.util.Log.d("PDF_DEBUG", "First line: $firstLine")
-    android.util.Log.d("PDF_DEBUG", "File size: ${file.length()}")
-
-    if (!firstLine.startsWith("%PDF")) {
-        throw Exception("Downloaded file is not a valid PDF")
-    }
-
-
-    return@withContext file
-}
-
-@Composable
-fun PDFHeaderSection(pdfName: String){
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primary,
-                        MaterialTheme.colorScheme.primaryContainer
-                    )
-                )
-            )
-            .padding(horizontal = 20.dp, vertical = 40.dp)
-            .padding(top = 20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = pdfName,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-    }
 }

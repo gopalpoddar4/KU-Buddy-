@@ -23,21 +23,19 @@ class StudyMaterialRepositoryImpl(
         val currentTime = System.currentTimeMillis()
         val diffTime = currentTime - saveTime
 
-        if (diffTime >= 6 * 60 * 60 * 1000) {
-            dao.deleteStudyMaterial()
-        }
-
         val localData = dao.getStudyMaterial(type = materialType, semester = semester)
 
-        if (localData.isEmpty()) {
+        if (diffTime >= 6 * 60 * 60 * 1000) {
             val remoteData = remoteDataSource.getStudyMaterial(materialType, semester)
+            if(!remoteData.isNullOrEmpty()){
+                dao.deleteStudyMaterial()
+            }
+
             val entityList = mapToEntity(remoteData, materialType, semester)
             dao.insertStudyMaterial(entityList)
             localDataSource.addStudyMaterialTime()
-            Log.d("STUDYMATERIAL", "FROM REMOTE")
             return remoteData
         }
-        Log.d("l", "FROM LOCAL")
         return mapToDomain(localData)
     }
 

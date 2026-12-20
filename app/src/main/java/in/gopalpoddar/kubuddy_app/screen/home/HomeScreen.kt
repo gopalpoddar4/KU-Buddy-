@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,16 +42,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.gopalpoddar.kubuddy_app.common.ChangeSemester
 import `in`.gopalpoddar.kubuddy_app.common.ShareApp
 import `in`.gopalpoddar.kubuddy_app.notification.NotificationPermissionScreen
+import `in`.gopalpoddar.kubuddy_app.screen.home.sections.HeaderHomeScreen
+import `in`.gopalpoddar.kubuddy_app.screen.home.sections.NoticeHomeScreen
+import `in`.gopalpoddar.kubuddy_app.screen.home.sections.RecentPdfSection
 
 @Composable
 fun HomeScreen(
     goToListScreen:(materialType: String,semester: String)->Unit,
     viewModel: HomeViewModel,
-    goToSettings:()-> Unit
+    goToSettings:()-> Unit,
+    goToPdfScreen:(String, String)-> Unit
 ) {
 
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val recentPdf by viewModel.recentPdf.collectAsStateWithLifecycle()
+
     var showShareDialog by remember { mutableStateOf(false) }
     var showChangeSemDialog by remember { mutableStateOf(false) }
 
@@ -71,6 +78,7 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .navigationBarsPadding()
             .background(MaterialTheme.colorScheme.background)
 
     ) {
@@ -79,10 +87,10 @@ fun HomeScreen(
         item {
             HeaderHomeScreen({
                 showShareDialog = true
-            },{
+            }, {
                 goToSettings()
-            },{
-                showChangeSemDialog=true
+            }, {
+                showChangeSemDialog = true
             })
         }
 
@@ -111,6 +119,11 @@ fun HomeScreen(
             GridSection(uiState.semester, goToListScreen = goToListScreen)
         }
 
+        item {
+            RecentPdfSection(recentPdf) { id, name ->
+                goToPdfScreen(id, name)
+            }
+        }
     }
 }
 @Composable

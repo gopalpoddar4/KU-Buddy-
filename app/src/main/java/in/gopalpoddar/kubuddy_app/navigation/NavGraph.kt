@@ -17,6 +17,7 @@ import `in`.gopalpoddar.kubuddy_app.screen.list.ListViewModel
 import `in`.gopalpoddar.kubuddy_app.screen.onboarding.SemesterSelectionScreen
 import `in`.gopalpoddar.kubuddy_app.screen.onboarding.SemesterSelectionViewModel
 import `in`.gopalpoddar.kubuddy_app.screen.pdf.PDFScreen
+import `in`.gopalpoddar.kubuddy_app.screen.pdf.PdfViewModel
 import `in`.gopalpoddar.kubuddy_app.screen.settings.SettingScreen
 import `in`.gopalpoddar.kubuddy_app.screen.settings.SettingViewModel
 
@@ -57,7 +58,8 @@ fun App(
                     initializer {
                         HomeViewModel(
                             appContainer.userPreferencesRepository,
-                            appContainer.noticeRepository
+                            appContainer.noticeRepository,
+                            appContainer.recentPdfRepository
                         )
                     }
                 }
@@ -69,6 +71,9 @@ fun App(
                 viewModel = viewModel,
                 goToSettings = {
                     navController.navigate(Routes.SETTINGS)
+                },
+                goToPdfScreen = {id,name->
+                    navController.navigate(Routes.pdfRoute(id,name))
                 }
             )
         }
@@ -111,7 +116,16 @@ fun App(
             val pdfKey = it.arguments?.getString("pdfKey").orEmpty()
             val pdfName = it.arguments?.getString("pdfName").orEmpty()
 
-            PDFScreen(pdfKey, pdfName)
+            val viewModel: PdfViewModel=viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        PdfViewModel(
+                            appContainer.recentPdfRepository
+                        )
+                    }
+                }
+            )
+            PDFScreen(pdfKey, pdfName,viewModel)
         }
 
 
