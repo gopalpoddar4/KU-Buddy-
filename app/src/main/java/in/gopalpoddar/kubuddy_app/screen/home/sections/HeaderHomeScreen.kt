@@ -20,7 +20,7 @@ fun HeaderHomeScreen(onShareClick:()-> Unit, onSettingsClick:()->Unit, onSemeste
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .padding(start = 20.dp, end = 20.dp, top = 56.dp, bottom = 30.dp)
+            .padding(start = 20.dp, end = 20.dp, top = 50.dp, bottom = 15.dp)
     ) {
         Row(
             modifier = Modifier

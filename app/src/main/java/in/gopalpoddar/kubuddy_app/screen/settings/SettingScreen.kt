@@ -80,6 +80,7 @@ fun SettingScreen(
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
                 QuickActionRow("Refresh study material", Icons.Default.Refresh) {
+                    Toast.makeText(context,"Refreshed", Toast.LENGTH_SHORT).show()
                     viewModel.clearLocalData()
                 }
                 HorizontalDivider(

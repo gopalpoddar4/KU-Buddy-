@@ -75,56 +75,60 @@ fun HomeScreen(
         })
     }
 
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .navigationBarsPadding()
             .background(MaterialTheme.colorScheme.background)
-
     ) {
+        HeaderHomeScreen({
+            showShareDialog = true
+        }, {
+            goToSettings()
+        }, {
+            showChangeSemDialog = true
+        })
 
-        //HEADER SECTION
-        item {
-            HeaderHomeScreen({
-                showShareDialog = true
-            }, {
-                goToSettings()
-            }, {
-                showChangeSemDialog = true
-            })
-        }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .background(MaterialTheme.colorScheme.background)
 
-        //NOTICE CARD
-        item {
+        ) {
+            //NOTICE CARD
+            item {
 
-            NoticeHomeScreen(uiState.notice)
-            Spacer(Modifier.height(25.dp))
-        }
+                NoticeHomeScreen(uiState.notice)
+                Spacer(Modifier.height(20.dp))
+            }
 
-        //NORMAL TEXT "IMPORTANT SECTION"
-        item {
+            //NORMAL TEXT "IMPORTANT SECTION"
+            item {
 
-            Text(
-                "Important Section",
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-            Spacer(Modifier.height(16.dp))
-        }
+                Text(
+                    "Important Section",
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+                Spacer(Modifier.height(16.dp))
+            }
 
-        //GRID SECTION
-        item {
-            GridSection(uiState.semester, goToListScreen = goToListScreen)
-        }
+            //GRID SECTION
+            item {
+                GridSection(uiState.semester, goToListScreen = goToListScreen)
+            }
 
-        item {
-            RecentPdfSection(recentPdf) { id, name ->
-                goToPdfScreen(id, name)
+            item {
+                RecentPdfSection(recentPdf) { id, name ->
+                    goToPdfScreen(id, name)
+                }
             }
         }
     }
+
 }
 @Composable
 fun GridSection(semester: String,goToListScreen:(materialType: String,semester: String)->Unit){
@@ -138,9 +142,9 @@ fun GridSection(semester: String,goToListScreen:(materialType: String,semester: 
     )
 
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(3),
         modifier = Modifier
-            .height(360.dp)
+            .height(230.dp)
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -174,14 +178,14 @@ fun GridItem(gridItemModel: GridItemModel,goToListScreen:(materialType: String,s
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp),
+                .padding(8.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Icon in a tinted circle
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(42.dp)
                     .background(
                         color = MaterialTheme.colorScheme.primaryContainer,
                         shape = RoundedCornerShape(12.dp)
@@ -196,7 +200,7 @@ fun GridItem(gridItemModel: GridItemModel,goToListScreen:(materialType: String,s
                 )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(5.dp))
 
             Text(
                 text = gridItemModel.title,
