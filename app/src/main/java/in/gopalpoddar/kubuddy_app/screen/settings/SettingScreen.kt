@@ -49,7 +49,6 @@ fun SettingScreen(
     var showShareDialog by remember { mutableStateOf(false) }
     var showEditSemesterDialog by remember { mutableStateOf(false) }
 
-
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()

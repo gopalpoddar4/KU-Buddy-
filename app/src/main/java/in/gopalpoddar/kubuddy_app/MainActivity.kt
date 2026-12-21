@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.google.android.play.core.install.model.AppUpdateType
+import `in`.gopalpoddar.kubuddy_app.core.util.InAppUpdateHandler
 import `in`.gopalpoddar.kubuddy_app.navigation.App
 import `in`.gopalpoddar.kubuddy_app.navigation.Routes
 import `in`.gopalpoddar.kubuddy_app.screen.splash.SplashUiState
@@ -38,6 +40,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             KUBuddyTheme {
+                InAppUpdateHandler(updateType = AppUpdateType.FLEXIBLE)
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 
                     val currentState = splashViewModel.state
